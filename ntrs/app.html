@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Google Drive - My Drive</title>
+        <style>
+            html, body {
+                margin:0;
+                padding:0;
+                background: #252323;
+                font-family: "Roboto", sans-serif;
+                font-size: 12px;
+                height: 100%; 
+                overflow: hidden;
+            }
+            body.page-dark { /* todo: variable this shit */ }
+            body {
+                display: flex;
+                flex-direction: column;
+            }
+            p, h1, h6, span, button {
+                color: #ffffff;
+            }
+            span.hr { 
+                display: block;
+                margin: 10px 0;
+                border-top: 2px solid #3f3d3d; 
+            }
+            span.hr.l { 
+                display: block;
+                margin: 10px 0;
+                border-top: 1px solid #949292; 
+            }
+
+            /* buttons */
+            button {
+                border:0;
+                border-radius: 5px;
+                padding: 10px;
+                background:0;
+                cursor: pointer;
+                transition: background-color .15s, color .1s ease-in-out;
+            }
+            button.button-alt {
+                background: #703ce9;
+                box-shadow: 0 5px 3px #0000001a;
+            }
+            button.button-alt:hover { background-color: #703ce9c9; }
+            button.button-alt:active { background-color: #703ce988; }
+            .button-altTouch {
+                border-radius: 50%;
+            }
+            button:hover { background-color: #0000001a; }
+            button:active { background-color: #00000067; }
+            .page-contentContainer {
+                flex: 1; 
+                overflow: auto;
+            }
+            .page-contentContainer::-webkit-scrollbar {
+                 width: 8px;
+            }
+
+            .page-contentContainer::-webkit-scrollbar-thumb {
+            }
+
+            .page-content::-webkit-scrollbar-track {
+                background: #302c2c;
+            }
+            /* sidebar */
+            /* header */
+            header {
+                display: flex;
+                flex-direction: row;
+                flex-shrink: 0;
+            }
+            header#page-header .button-altTouch { font-size: 20px; }
+            header#page-header {
+                padding: 10px;
+                left: 0;
+                right: 0;
+                position: sticky;
+                top: 0;
+                background: #703ce9;
+            }
+            header .header-right { margin-left: auto; }
+            .user-notificationsContainer { position: relative; }
+            .user-notificationsCount {
+                user-select: none;
+                padding: 4px;
+                position: absolute;
+                top: 0;
+                right: 0;
+                border-radius: 50%;
+                background: #ff0000;
+            }
+            span.page-title { font-size: 20px; }
+            /* help box */
+            #page-helpContainer {
+                display: flex;
+                flex-direction: column;
+                left: 30px;
+                background: #ffffff;
+                /* position: absolute;*/
+                position: relative; 
+                height: 50vh;
+                width: 18%;
+            }
+            span.help-title { font-size: 15px; padding: 0.3em; }
+            header#help-header {
+                background: #703ce9;
+                padding: 2px 5px;
+            }
+            header#help-header .button-altTouch { 
+                font-size: 15px;
+                padding: 0.3em;
+             }
+            #help-content {
+                padding: 5px;
+                color: #000;
+                position: relative; 
+                height: 100%; 
+                overflow-y: auto;
+            }
+            /* activity categories */
+            .page-activityPlayableGrid {
+                display: flex;
+                flex-wrap: wrap;
+                margin: 0;
+                padding: 0;
+                gap: 15px;
+                list-style-type: none;
+            }
+            ul.page-activityPlayableGrid li.page-activityPlayable {
+                width: 17vw;
+                height: 50vh;
+                flex-shrink: 0;
+                cursor: pointer;
+                position: relative;
+                background: #ffffff;
+                box-shadow: 0 3px 6px #00000075;
+                transition: box-shadow .15s ease-in-out;
+            }
+            ul.page-activityPlayableGrid li.page-activityPlayable:hover {
+                box-shadow: 0 3px 15px #00000075;
+            }
+            
+            .activityPlayable-preview {
+                width: 100%;
+                height: 100%;
+                backdrop-filter: blur(3px);
+                background: #0504053a;
+            }
+            .activityPlayable-banner {
+                display: flex;
+                gap: 5px;
+                height: 15%;
+                width: 100%;
+                padding: 5px;
+                position: absolute;
+                overflow: hidden;
+                bottom: 0;
+            }
+            /* TODO: playable icon and preview need data attributes + id */
+            .activityPlayable-icon {
+                width: 2vw;
+                height: 4vh;
+                margin: auto 0;
+                border-radius: 5px;
+                flex-shrink: 0;
+                background: url(https://cdn-1.webcatalog.io/catalog/beepbox/beepbox-icon-filled-256.png?v=1714779076603);
+                background-size: 100% 100%;
+            }
+            .activityPlayable-title {
+                white-space: nowrap;
+                text-overflow: ellipsis;
+                overflow: hidden;
+                font-size: 1.8vw;
+            }
+            .activityPlayable-previewContainer {
+                height: 55%;
+                position: relative; 
+                background: url(https://images.prismic.io/into-games/ZkSADCol0Zci9Jwr_beepbox.png);
+                background-size: 100% 100%;
+            }
+            .activityPlayable-detailsButtonsContainer {
+                width: 100%;
+                position: absolute;
+                bottom: 0;
+            }
+            ul.activityPlayable-detailsButtonsList {
+                display: flex;
+                justify-content: flex-end;
+                margin: 0;
+                padding: 5px;
+                border-top: 1px solid #bebaba; 
+                list-style-type: none;
+            }
+            ul.activityPlayable-detailsButtonsList li.activityPlayable-detailsButton button {
+                border-radius: 0;
+                font-size: 20px;
+                color: #000;
+            }
+            /* progress bar thing will come to good use */
+            .activityPlayable-achievementProgressBar {
+                display: block;
+                width: 100%;
+                height: 2vh;
+                background: #c6b0fa;
+                box-shadow: 0 2px 3px #0000001a;
+            }
+            .activityPlayable-achievementProgressBar:after {
+                content: "";
+                display: block;
+                width: 0%;
+                height: 100%;
+                background: #703ce9;
+            }
+        </style>
+        <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha512-DxV+EoADOkOygM4IR9yXP8Sb2qwgidEmeqAEmDKIOfPRQZOWbXCzLC6vjbZyy0vPisbH2SyW27+ddLVCN+OMzQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    </head>
+    <body id="page">
+        <!-- HEADER START -->
+        <header id="page-header">
+            <div class="header-pageToolsContainer">
+                <button type="button" class="button-altTouch"><i class="fa-solid fa-bars"></i></button>
+                <span class="page-title">AnswersDB</span>
+            </div>
+            <div class="user-notificationsContainer header-right">
+                <button type="button" class="button-altTouch"><i class="fa-solid fa-bell"></i></button>
+                <span class="user-notificationsCount"></span>
+            </div>
+        </header>
+        
+        <!-- PAGE CONTENT CONTAINER START -->
+        <div class="page-contentContainer">
+            <h1>BUTTONS</h1>
+            <button type="button">Default Button</button>
+            <button type="button" class="button-alt">Alt Button</button>
+            <button type="button" class="button-altTouch"><i class="fa-solid fa-arrow-pointer"></i></button>
+            <span class="hr"></span>
+            <h1>Help Box (Todo: make movable)</h1>
+
+            <div id="page-helpContainer">
+                <header id="help-header">
+                    <span class="help-title">Help - How to turn off lightspeed</span>
+                    <button type="button" class="header-right button-altTouch close"><i class="fa-solid fa-x"></i></button>
+                </header>
+                <div id="help-content">
+                    <img width="350" height="350" src="https://i.redd.it/45lce8ammjbb1.jpeg">DAMNNNNN
+                    <span class="hr l"></span>
+                    <!-- https://media.tenor.com/a4n_xbhGryoAAAAe/o-o-dog.png -->
+                    <img src="https://i1.sndcdn.com/artworks-KzAmXBa3SdcpZSzj-bSjkgA-t500x500.jpg" width="200"><br>
+                    <b style="font-size: 20px;">Gurt: SYBAU</b>
+                    <span class="hr l"></span>
+                    <img src="https://images.steamusercontent.com/ugc/14173210405625477/ADFA30ADA4346CFF2D351BF59E18EF8763098C27/" width="200"><br>
+                    
+                </div>
+            </div>
+            <span class="hr"></span>
+            <h1>Modal</h1>
+            <button type="button" class="header-right button-alt">open</button>
+
+            <span class="hr"></span>
+            <h1>Loading popup thing</h1>
+            todo
+
+            <span class="hr"></span>
+            <h1>Games (activities Category list)</h1>
+            <!-- ACTIVITIES LIST START -->
+            <ul class="page-activityPlayableGrid" style="padding: 15px;">
+
+                <!-- ACTIVITIY CARD START -->
+                <li class="page-activityPlayable" id="page-activityPlayable-ex_1NTR">
+                    <div class="activityPlayable-previewContainer" style="background-image: url(ex_2NTR.png);">
+                        <div class="activityPlayable-preview">
+                            <div class="activityPlayable-banner">        
+                                <div class="activityPlayable-icon" style="background-image: url(ex_2NTR_icon.png);"></div><span class="activityPlayable-title">My Femboy Roommate</span>
+                            </div> 
+                        </div>
+                    </div>
+                    <div class="activityPlayable-details">
+                        
+                    </div>
+                    <div class="activityPlayable-detailsButtonsContainer">
+                        <ul class="activityPlayable-detailsButtonsList">
+                            <li class="activityPlayable-detailsButton"><button type="button"><i class="fa-solid fa-trophy"></i></button></li>
+                            <li class="activityPlayable-detailsButton"><button type="button"><i class="fa-solid fa-circle-play"></i></button></li>
+                        </ul>   
+                    </div>                                
+                </li>
+            </ul>
+        </div>
+        <script>
+
+        </script>
+    </body>
+</html>
